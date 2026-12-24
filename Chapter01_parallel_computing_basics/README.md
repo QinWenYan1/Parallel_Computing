@@ -16,11 +16,11 @@
 ## 🎯 知识点索引
 
 ### 1.1 并行计算的意义
-- [并行计算机的定义、加速比与核心瓶颈](./note_1_1_why_parallelism_and_efficiency.md#id1)
-- [课程三大主线：并行编程、硬件架构与效率思维](./note_1_1_why_parallelism_and_efficiency.md#id2)
-- [免费午餐的终结：ILP 边际收益递减](./note_1_1_why_parallelism_and_efficiency.md#id3)
-- [功耗墙与单核频率停滞](./note_1_1_why_parallelism_and_efficiency.md#id4)
-- [现代硬件的两大趋势：大规模并行与专用化（异构）](./note_1_1_why_parallelism_and_efficiency.md#id5)
+- [并行计算机靠协作提速，但加速比受通信与负载不均制约](./note_1_1_why_parallelism_and_efficiency.md#id1)
+- [写好并行程序需兼顾并行思维、硬件机制与效率标准](./note_1_1_why_parallelism_and_efficiency.md#id2)
+- [单核自动挖掘指令级并行存在上限，超标量收益迅速递减](./note_1_1_why_parallelism_and_efficiency.md#id3)
+- [功耗墙锁死单核主频，硬件被迫转向显式并行](./note_1_1_why_parallelism_and_efficiency.md#id4)
+- [现代算力增长依赖两大趋势：大规模并行与异构专用化](./note_1_1_why_parallelism_and_efficiency.md#id5)
 
 ---
 
