@@ -24,7 +24,9 @@
 
 **核心定义与目标区分（p.3）：**
 - `并行计算机(Parallel Computer)`：由一组通过通信与协作来快速求解大规模问题的处理单元组成（*a collection of processing elements that communicate and cooperate to solve large problems fast*）。
-- **`并行计算(Parallel Computing)` vs. `并发编程(Concurrent Programming)`**：前者聚焦于利用多个处理单元**缩短执行时间、提升计算性能与效率**；后者侧重于管理多个逻辑上同时推进的控制流或任务，即便在单核处理器上也可以交替并发执行——因此“写出了多线程并发程序”并不自动等于“获得了并行性能收益”。
+- **`并行计算(Parallel Computing)` vs. `并发编程(Concurrent Programming)`**：
+  - 前者聚焦于利用多个处理单元**缩短执行时间、提升计算性能与效率**
+  - 后者侧重于管理多个逻辑上同时推进的控制流或任务，即便在单核处理器上也可以交替并发执行——因此“写出了多线程并发程序”并不自动等于“获得了并行性能收益”。
 
 **衡量并行收益的标尺（p.5）：**
 - `加速比(Speedup)` 定义为单处理单元串行耗时 $T_1$ 与 $P$ 个处理单元并行耗时 $T_P$ 之比：
@@ -42,8 +44,6 @@ $$\text{Speedup}(P) = \frac{T_1}{T_P}$$
 > ⚠️ **关键区分**：`并行计算(Parallel Computing)` 以真正缩短计算时间为目标，而 `并发编程(Concurrent Programming)` 只关注多任务在逻辑上同时推进（单核也能并发），不能把“开了多线程”直接等同于“跑得更快”。
 > 💡 **理解技巧**：把 $P$ 个处理单元看作 $P$ 个人合力赶一个大项目——频繁停手开会同步进度就是 `通信开销(Communication Cost)`，一人加班其余人干等就是 `负载不均衡(Work Imbalance)`，两者都会让总工期远慢于理想的 $1/P$。
 > 🔄 **知识关联**：这两大瓶颈正是后续性能优化章节（2.1 任务分配与调度、2.2 局部性、通信与竞争）着力攻克的根本矛盾。
-> 📋 **术语提醒**：`并行计算机(Parallel Computer)`、`并发编程(Concurrent Programming)`、`加速比(Speedup)`、`通信开销(Communication Cost)`、`负载不均衡(Work Imbalance)`。
-
 ---
 
 <a id="id2"></a>
