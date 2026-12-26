@@ -58,7 +58,10 @@ $$\text{Speedup}(P) = \frac{T_1}{T_P}$$
 
 **三大课程主线（p.11–13）：**
 - **主线一：`并行编程思维(Thinking in Parallel)`（p.11）**：
-  - 写并行代码固定分三步：把计算 `分解(Decomposition)` 成可同时跑的子任务 → 合理 `分配(Assignment)` 给各处理单元 → 管住单元间的 `通信(Communication)` 与 `同步(Synchronization)`。
+  - 写并行代码固定分三步：
+    1. 把计算 `分解(Decomposition)` 成可同时跑的子任务 
+    2. → 合理 `分配(Assignment)` 给各处理单元 
+    3. → 管住单元间的 `通信(Communication)` 与 `同步(Synchronization)`。
   - 这三步没设计好，通信和负载不均就会失控，核心再多也扩展不上去。
 - **主线二：懂底层硬件机制（p.12）**：
   - 程序跑多快直接取决于底层机器长什么样（多核结构、`SIMD` 向量单元、缓存、内存带宽、互连速度）。
