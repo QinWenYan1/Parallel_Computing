@@ -5,7 +5,7 @@
 ## 📑 小节导航
 
 - [1.1 并行计算的意义 (Why Parallelism and Efficiency)](./note_1_1_why_parallelism_and_efficiency.md) — L1 · 速览 · 已写入
-- [1.2 现代多核处理器 (A Modern Multi-Core Processor)](./note_1_2_a_modern_multi_core_processor.md) — L2 · 必学 · 待整理
+- [1.2 现代多核处理器 (A Modern Multi-Core Processor)](./note_1_2_a_modern_multi_core_processor.md) — L2 · 必学 · 已写入
 - [1.3 并行编程抽象 (Parallel Programming Abstractions)](./note_1_3_parallel_programming_abstractions.md) — L3 · 必学 · 待整理
 - [1.4 并行编程基础 (Parallel Programming Basics)](./note_1_4_parallel_programming_basics.md) — L4 · 必学 · 待整理
 
@@ -21,6 +21,14 @@
 - [单核自动挖掘指令级并行存在上限，超标量收益迅速递减](./note_1_1_why_parallelism_and_efficiency.md#id3)
 - [功耗墙锁死单核主频，硬件被迫转向显式并行](./note_1_1_why_parallelism_and_efficiency.md#id4)
 - [现代算力增长依赖两大趋势：大规模并行与异构专用化](./note_1_1_why_parallelism_and_efficiency.md#id5)
+
+### 1.2 现代多核处理器
+- [多核靠复制更简单的核心提升总算力，但必须由软件显式并行才能提速](./note_1_2_a_modern_multi_core_processor.md#id1)
+- [SIMD 让多个执行单元共用一套控制电路以扩大算力，但遇上分支发散会大幅降速](./note_1_2_a_modern_multi_core_processor.md#id2)
+- [内存延迟动辄上百周期会拖停核心，多级缓存与硬件预取用来缓解访存等待](./note_1_2_a_modern_multi_core_processor.md#id3)
+- [硬件多线程靠保留多套执行上下文隐藏内存延迟，以牺牲单线程响应来换取总吞吐](./note_1_2_a_modern_multi_core_processor.md#id4)
+- [现代 CPU 与 GPU 叠加多核、SIMD 和硬件多线程，跑满算力必须满足三项软件前提](./note_1_2_a_modern_multi_core_processor.md#id5)
+- [内存带宽打满后硬件多线程彻底失效，写高效并行程序必须减少访存并复用数据](./note_1_2_a_modern_multi_core_processor.md#id6)
 
 ---
 
