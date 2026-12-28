@@ -23,12 +23,14 @@
 - [现代算力增长依赖两大趋势：大规模并行与异构专用化](./note_1_1_why_parallelism_and_efficiency.md#id5)
 
 ### 1.2 现代多核处理器
-- [多核靠复制更简单的核心提升总算力，但必须由软件显式并行才能提速](./note_1_2_a_modern_multi_core_processor.md#id1)
-- [SIMD 让多个执行单元共用一套控制电路以扩大算力，但遇上分支发散会大幅降速](./note_1_2_a_modern_multi_core_processor.md#id2)
-- [内存延迟动辄上百周期会拖停核心，多级缓存与硬件预取用来缓解访存等待](./note_1_2_a_modern_multi_core_processor.md#id3)
-- [硬件多线程靠保留多套执行上下文隐藏内存延迟，以牺牲单线程响应来换取总吞吐](./note_1_2_a_modern_multi_core_processor.md#id4)
-- [现代 CPU 与 GPU 叠加多核、SIMD 和硬件多线程，跑满算力必须满足三项软件前提](./note_1_2_a_modern_multi_core_processor.md#id5)
-- [内存带宽打满后硬件多线程彻底失效，写高效并行程序必须减少访存并复用数据](./note_1_2_a_modern_multi_core_processor.md#id6)
+- [最简核心由三大件构成，单核超标量算 sinx 时仍会被串行依赖卡死](./note_1_2_a_modern_multi_core_processor.md#id1)
+- [多核靠复制简化核心扩大总算力，但串行程序会变慢且必须由软件显式并行](./note_1_2_a_modern_multi_core_processor.md#id2)
+- [SIMD 让多个执行单元共用一套控制电路，用极小芯片面积换出成倍算力](./note_1_2_a_modern_multi_core_processor.md#id3)
+- [分支发散会让 SIMD 与 GPU SIMT 效率暴跌，三种并行形态各有适用边界](./note_1_2_a_modern_multi_core_processor.md#id4)
+- [内存延迟动辄上百周期会拖停核心，多级缓存与硬件预取用来缓解访存等待](./note_1_2_a_modern_multi_core_processor.md#id5)
+- [硬件多线程靠保留多套执行上下文隐藏内存延迟，以牺牲单线程响应换取总吞吐](./note_1_2_a_modern_multi_core_processor.md#id6)
+- [现代 CPU 与 GPU 叠加同一套并行积木，跑满算力必须满足三项软件前提](./note_1_2_a_modern_multi_core_processor.md#id7)
+- [内存带宽打满后硬件多线程彻底失效，写高效并行程序必须减少访存并复用数据](./note_1_2_a_modern_multi_core_processor.md#id8)
 
 ---
 
