@@ -378,7 +378,9 @@ add r0, r0, r1    // 必须等 r0 和 r1 都返回才能相加，核心被迫停
   ![alt text](images/5.png)
 
 - **真实 CPU vs 真实 GPU：同一套积木，两种不同取舍（p.80–83、p.116）：**
-  - **均衡型 CPU 单核——Intel Skylake / Kaby Lake（p.80）**：单颗核心里集齐了 2 路 `SMT`（`Execution Context 0` 和 `1`）、6 路 `Fetch/Decode`、4 个标量 ALU、3 组 8 宽 AVX2 向量 ALU，外加可观的私有 L1 / L2 数据缓存。它优先照顾复杂逻辑和单线程低延迟，同时靠 SMT 与 AVX2 兼顾并行吞吐。
+  - **均衡型 CPU 单核——Intel Skylake / Kaby Lake（p.80）**：
+    - 单颗核心里集齐了 2 路 `SMT`（`Execution Context 0` 和 `1`）、6 路 `Fetch/Decode`、4 个标量 ALU、3 组 8 宽 AVX2 向量 ALU，外加可观的私有 L1 / L2 数据缓存。
+    - 它优先照顾复杂逻辑和单线程低延迟，同时靠 SMT 与 AVX2 兼顾并行吞吐。
 
 ![Intel Skylake / Kaby Lake 单核微架构：融合 2 路 SMT、超标量、8 宽 AVX2 向量 ALU 与 L1/L2 缓存（CS149 L2 p.80）](./images/note_1_2_skylake_core_arch.png)
 
