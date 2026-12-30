@@ -30,7 +30,8 @@
 - [内存延迟动辄上百周期会拖停核心，多级缓存与硬件预取用来缓解访存等待](./note_1_2_a_modern_multi_core_processor.md#id5)
 - [硬件多线程靠保留多套执行上下文隐藏内存延迟，以牺牲单线程响应换取总吞吐](./note_1_2_a_modern_multi_core_processor.md#id6)
 - [现代 CPU 与 GPU 叠加同一套并行积木，跑满算力必须满足三项软件前提](./note_1_2_a_modern_multi_core_processor.md#id7)
-- [内存带宽打满后硬件多线程彻底失效，写高效并行程序必须减少访存并复用数据](./note_1_2_a_modern_multi_core_processor.md#id8)
+- [内存带宽打满后硬件多线程彻底失效，总线送货速率成为算力终极天花板](./note_1_2_a_modern_multi_core_processor.md#id8)
+- [突破带宽受限靠三条软件优化原则：数据复用、线程共享与算力换带宽](./note_1_2_a_modern_multi_core_processor.md#id9)
 
 ---
 
