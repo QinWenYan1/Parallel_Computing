@@ -6,7 +6,7 @@
 
 - [1.1 并行计算的意义 (Why Parallelism and Efficiency)](./note_1_1_why_parallelism_and_efficiency.md) — L1 · 速览 · 已写入
 - [1.2 现代多核处理器 (A Modern Multi-Core Processor)](./note_1_2_a_modern_multi_core_processor.md) — L2 · 必学 · 已写入
-- [1.3 并行编程抽象 (Parallel Programming Abstractions)](./note_1_3_parallel_programming_abstractions.md) — L3 · 必学 · 待整理
+- [1.3 并行编程抽象 (Parallel Programming Abstractions)](./note_1_3_parallel_programming_abstractions.md) — L3 · 必学 · 已写入
 - [1.4 并行编程基础 (Parallel Programming Basics)](./note_1_4_parallel_programming_basics.md) — L4 · 必学 · 待整理
 
 ## 💪 选做实践
@@ -32,6 +32,19 @@
 - [现代 CPU 与 GPU 叠加同一套并行积木，跑满算力必须满足三项软件前提](./note_1_2_a_modern_multi_core_processor.md#id7)
 - [内存带宽打满后硬件多线程彻底失效，总线送货速率成为算力终极天花板](./note_1_2_a_modern_multi_core_processor.md#id8)
 - [突破带宽受限靠三条软件优化原则：数据复用、线程共享与算力换带宽](./note_1_2_a_modern_multi_core_processor.md#id9)
+
+### 1.3 并行编程抽象
+- [流水线把单条指令拆成多阶段错开执行，靠指令吞吐实现每周期完成一次运算](./note_1_3_parallel_programming_abstractions.md#id1)
+- [区分编程抽象与底层实现：ISPC 用 SPMD 抽象编程，编译器将其映射到单核 SIMD 硬件](./note_1_3_parallel_programming_abstractions.md#id2)
+- [交错分配与分块分配在抽象层等价，却在 SIMD 层分化出连续加载与昂贵 Gather 的性能差](./note_1_3_parallel_programming_abstractions.md#id3)
+- [共享地址空间让线程读写同一片线性内存隐式通信，背后隐藏着多级缓存等复杂硬件](./note_1_3_parallel_programming_abstractions.md#id4)
+- [共享变量并发读改写会交错丢更新，必须用互斥锁或原子原语保住原子性](./note_1_3_parallel_programming_abstractions.md#id5)
+- [共享地址空间硬件靠片上互联网络连起核心与内存，核心一多必须从总线和交叉开关转向环与网格](./note_1_3_parallel_programming_abstractions.md#id6)
+- [非统一内存访问（NUMA）打破了全局等距内存假象，不同核心访问同一地址的延迟和带宽各不相同](./note_1_3_parallel_programming_abstractions.md#id7)
+- [消息传递模型隔离各线程私有地址空间，靠显式收发消息换取跨机器集群的廉价扩展](./note_1_3_parallel_programming_abstractions.md#id8)
+- [纯数据并行模型靠无副作用的序列映射约束结构，让运行时拥有任意重排与并行的自由](./note_1_3_parallel_programming_abstractions.md#id9)
+- [工程数据并行语言用隐式数组索引放宽约束，一旦跨迭代写到同一位置就会触发未定义行为](./note_1_3_parallel_programming_abstractions.md#id10)
+- [ISPC 求和规约必须先各算私有局部和再调用跨实例规约原语，底层精准对应向量累加与横向求和](./note_1_3_parallel_programming_abstractions.md#id11)
 
 ---
 
