@@ -70,6 +70,8 @@
         - `programIndex`：当前 `程序实例` 在组内的编号 `0..programCount-1`（每个实例各不相同）；
         - `uniform`：声明某变量全组共享同一个值（默认不写则是 `varying`，即各实例各有一份私有值）——**`uniform` 纯属给编译器的优化提示，不影响程序正确性**。
 
+  ![alt text](images/6.png)
+
 - **ISPC 的底层 `SIMD` 实现与单核边界（p.50、p.56、p.58）：**
     - **编译为单核向量目标码（p.50、p.56）**：`ISPC` 编译器把整个 `程序实例组(Gang)` 编译成包含向量指令（如 AVX2、ARM NEON）的普通 `.o` 目标文件与 C++ 链接；`programCount` 对应硬件 `SIMD` 宽度（或其小倍数），遇到 `if/else` 时编译器自动生成向量掩码，免去手写掩码的痛苦。
     - **一个 `程序实例组(Gang)` 只占 1 个核心（p.58）**：单次 ISPC 函数调用只跑到 **1 个 CPU 核心的 1 个线程**上的 SIMD 单元（4 核机器仍有 3 核空转）；想跨多核并行，必须额外使用 `ISPC 任务(Task)` 抽象。
@@ -131,6 +133,7 @@ export void sinx_blocked(uniform int N, uniform int terms, uniform float* x, uni
 
 **用 `foreach` 提高抽象层级，把分配策略交回编译器（p.55）：**
 - 写成 `foreach (i = 0 ... N) { y[i] = taylor_sin(x[i], terms); }` 后，程序员只需声明“这 `N` 次迭代交给整个 `程序实例组(Gang)` 并行完成”，不再手写 `programIndex` 切分；当前 ISPC 编译器默认采用静态交错分配，同时保留了未来改用其他底层策略的空间。
+- **`foreach` 说明**：`foreach (i = 0 ... N)` **不是 C++ 标准语法**，而是 **`ISPC` 专有的真实关键字**（左闭右开 `[0, N)`，需用 `ISPC` 编译器编译；也不同于 [1.2](./note_1_2_a_modern_multi_core_processor.md#id2) 的示意伪代码 `forall`）。
 
 **注意点**
 > ⚠️ **运行期代价**：在 `SIMD` 硬件上，跨步或离散访存会触发 `聚集加载(Gather)`，访存指令本身更重、缓存行利用率也远不如连续 `打包向量加载`。
@@ -311,7 +314,7 @@ export void sinx_blocked(uniform int N, uniform int terms, uniform float* x, uni
 
 [知识点9](#id9)看到，纯函数式 `序列(Sequence)` + `无副作用(Side-effect-free)` 算子能从语法上彻底杜绝并发写冲突。那为什么真实的高性能语言（如 `ISPC`、CUDA）不强制大家写纯函数式序列，反而继续用熟悉的 C 风格数组下标循环？放宽约束后会埋下什么雷？
 
-**以 `ISPC` 和 CUDA 为代表的高性能数据并行语言为了兼顾 C 风格语法的熟悉感与索引灵活性，没有在语言层强制“一等序列 + 无副作用”；它们靠 `foreach` 搭配数组下标隐式表达映射，一旦不同迭代写到同一个数组位置，由于模型不承诺执行顺序，结果就会直接沦为 `未定义行为(Undefined Behavior)`。**
+**以 `ISPC` 和 CUDA 为代表的高性能数据并行语言为了兼顾 C 风格语法的熟悉感与索引灵活性，没有在语言层强制“一等序列 + 无副作用”；它们分别靠 `ISPC` 的 `foreach` 或 `CUDA` 的线程编号搭配数组下标隐式表达映射，一旦不同迭代写到同一个数组位置，由于模型不承诺执行顺序，结果就会直接沦为 `未定义行为(Undefined Behavior)`。**
 
 **示例/实践：三个递进 `ISPC` 函数看清“合法灵活索引”与“写写冲突雷区”（由课件 p.87–89 原例简化）**
 
