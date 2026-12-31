@@ -132,8 +132,10 @@ export void sinx_blocked(uniform int N, uniform int terms, uniform float* x, uni
 ![alt text](images/7.png)
 
 **用 `foreach` 提高抽象层级，把分配策略交回编译器（p.55）：**
-- 写成 `foreach (i = 0 ... N) { y[i] = taylor_sin(x[i], terms); }` 后，程序员只需声明“这 `N` 次迭代交给整个 `程序实例组(Gang)` 并行完成”，不再手写 `programIndex` 切分；当前 ISPC 编译器默认采用静态交错分配，同时保留了未来改用其他底层策略的空间。
-- **`foreach` 说明**：`foreach (i = 0 ... N)` **不是 C++ 标准语法**，而是 **`ISPC` 专有的真实关键字**（左闭右开 `[0, N)`，需用 `ISPC` 编译器编译；也不同于 [1.2](./note_1_2_a_modern_multi_core_processor.md#id2) 的示意伪代码 `forall`）。
+- 只要把普通 `for` 换成 `foreach (i = 0 ... N) { y[i] = taylor_sin(x[i], terms); }`，**`fo8reach` 这一个关键字本身**就等于告诉 `ISPC` 编译器：“这 `N` 次计算彼此独立，直接交给整个 `程序实例组(Gang)` 并行完成”（不需要另外写声明语句，也不用再手写 `programIndex` 切分）；当前 ISPC 编译器默认采用静态交错分配，同时保留了未来改用其他底层策略的空间。
+![alt text](images/8.png)
+- **`foreach` 说明**：`foreach (i = 0 ... N)` **不是 C++ 标准语法**，而是 **`ISPC` 专有的真实关键字**。
+
 
 **注意点**
 > ⚠️ **运行期代价**：在 `SIMD` 硬件上，跨步或离散访存会触发 `聚集加载(Gather)`，访存指令本身更重、缓存行利用率也远不如连续 `打包向量加载`。
