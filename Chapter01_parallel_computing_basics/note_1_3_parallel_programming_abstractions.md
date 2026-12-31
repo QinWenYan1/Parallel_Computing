@@ -60,7 +60,7 @@
 
 **把 `抽象(Abstraction)` 和 `实现(Implementation)` 混为一谈是学并行计算最容易迷糊的根源；以 `Intel SPMD Program Compiler (ISPC)` 为例，程序员面对的是多路并发的 `单程序多数据(SPMD)` 编程抽象，而编译器在底层把它翻译成了单核上的 `单指令多数据(SIMD)` 向量指令。**
 
-- **SPMD**：是一种并行编程模型，**意思是：多个人同时跑同一份程序代码，但每个人各自拿着不同的数据（靠自己的工号区分）去算**
+- **SPMD（Single Program, Multiple Data，单程序多数据）**：是一种并行编程模型，**意思是：多个人同时跑同一份程序代码，但每个人各自拿着不同的数据（靠自己的工号区分）去算**
 - **ISPC：帮你写 SPMD 的“编译器 + 类 C 语言**
 - **ISPC 的 `SPMD` 编程抽象规定了“写代码时怎么想”（p.41、p.43–48、p.57）：**
     - **拉起 `程序实例组(Gang)`**：普通 C++ 的 `main()` 串行调用一个 `ISPC` 函数时，抽象上会同时拉起一组包含 `programCount` 个 `程序实例(Program Instance)` 的 `程序实例组(Gang)`；组内所有实例并发跑同一份代码，各自持有一份私有局部变量。
@@ -111,11 +111,13 @@ export void sinx_blocked(uniform int N, uniform int terms, uniform float* x, uni
 ```
 
 - `N`、`terms`、`x`、`y` 分别是数组长度、泰勒展开项数与输入/输出数组指针，标为 `uniform` 表示全组共享；`taylor_sin(...)` 为示意占位函数，代表对单个元素累加 `terms` 项泰勒级数的内层循环；`export` 表示该函数可被外部 C++ 代码调用。
-- **`交错分配(Interleaved Assignment)`（p.48、p.53）**：循环步长为 `programCount`（图示为 `8`）；第 1 轮 `i = 0` 时，8 个实例同时读 `x[0]` 到 `x[7]` 这 8 个内存紧挨着的 `float`，编译器生成单条高效的 `打包向量加载(Packed Vector Load)` 指令 `vmovaps`（对应 AVX2 内建函数 `_mm256_load_ps()`）。
+- **`交错分配(Interleaved Assignment)`（p.48、p.53）**：
+    1. 循环步长为 `programCount`（图示为 `8`）；
+    2. 第 1 轮 `i = 0` 时，8 个实例同时读 `x[0]` 到 `x[7]` 这 8 个内存紧挨着的 `float`
+    3. 编译器生成单条高效的 `打包向量加载(Packed Vector Load)` 指令 `vmovaps`（对应 AVX2 内建函数 `_mm256_load_ps()`）
+
+  ![交错分配的 SIMD 执行时间表：同拍 8 个实例访问连续元素，单条 vmovaps 打包向量加载完成（CS149 L3 p.53）](./images/note_1_3_ispc_interleaved_schedule.png)
 - **`分块分配(Blocked Assignment)`（p.51、p.54）**：以 `N = 64`、`count = 8` 为例，第 1 轮 `i = 0` 时，8 个实例分别去读 `x[0], x[8], x[16], ..., x[56]`，地址彼此跨开 8 个元素，编译器被迫生成更慢的 `聚集加载(Gather)` 指令 `vgatherdps`（对应 `_mm256_i32gather_ps()`）。
-
-![交错分配的 SIMD 执行时间表：同拍 8 个实例访问连续元素，单条 vmovaps 打包向量加载完成（CS149 L3 p.53）](./images/note_1_3_ispc_interleaved_schedule.png)
-
 ![分块分配的 SIMD 执行时间表：同拍 8 个实例访问离散地址，被迫使用昂贵的 vgatherdps 聚集指令（CS149 L3 p.54）](./images/note_1_3_ispc_blocked_schedule.png)
 
 **用 `foreach` 提高抽象层级，把分配策略交回编译器（p.55）：**
