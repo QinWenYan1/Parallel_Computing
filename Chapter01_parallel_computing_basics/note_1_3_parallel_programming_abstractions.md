@@ -89,6 +89,13 @@
 
 **在 `SPMD` 抽象层完全等价的两种分配写法，落到 `SIMD` 硬件层性能天差地别：`交错分配(Interleaved Assignment)` 让同拍 8 个实例访问连续内存，一条 `打包向量加载(Packed Vector Load)` 就能搞定；`分块分配(Blocked Assignment)` 则访问 8 个跳跃地址，被迫退化成昂贵的 `聚集加载(Gather)` 指令。**
 
+- **打包向量加载(Packed Vector Load)**：给它 1 个起始地址（比如 &x[0]），CPU 就顺着往后一口气把紧挨着的 8 个 float（共 8 × 4 = 32 字节）整块“打包”装进 1 个 256 位向量寄存器
+    - **为什么快**：只算 1 个地址，32 字节（对齐情况下）只占 1 条 64 字节缓存行，搬起来干脆利落
+- **聚集加载(Gather Load)**：当 8 个实例要的数据不挨着时（比如 `x[0]`, `x[8]`, `x[16]`, ..., `x[56]`），没法只给一个起始地址。你得给它 1 个基址 + 一组 8 个偏移量，CPU 再照着这 8 个地址逐个去缓存/内存里把 8 个数找出来，拼进同一个向量寄存器
+    - **为什么慢**：
+        - **访存次数和开销更大**：要分别定位 8 个地址、多次查缓存，再把零散数据拼回寄存器。
+        - **白白浪费缓存行与带宽**：以 `x[0]`, `x[8]`, ..., `x[56]` 为例（相邻元素隔 32 字节，每个 float 占4字节），按 64 字节对齐算，这 8 个数会散在 4 条缓存行里。
+
 **示例/实践：用 `ispc_sinx` 对比三种任务分配写法（由课件 p.48、p.51、p.55 原例简化）**
 
 ```cpp
@@ -117,7 +124,9 @@ export void sinx_blocked(uniform int N, uniform int terms, uniform float* x, uni
     3. 编译器生成单条高效的 `打包向量加载(Packed Vector Load)` 指令 `vmovaps`（对应 AVX2 内建函数 `_mm256_load_ps()`）
 
   ![交错分配的 SIMD 执行时间表：同拍 8 个实例访问连续元素，单条 vmovaps 打包向量加载完成（CS149 L3 p.53）](./images/note_1_3_ispc_interleaved_schedule.png)
-- **`分块分配(Blocked Assignment)`（p.51、p.54）**：以 `N = 64`、`count = 8` 为例，第 1 轮 `i = 0` 时，8 个实例分别去读 `x[0], x[8], x[16], ..., x[56]`，地址彼此跨开 8 个元素，编译器被迫生成更慢的 `聚集加载(Gather)` 指令 `vgatherdps`（对应 `_mm256_i32gather_ps()`）。
+- **`分块分配(Blocked Assignment)`（p.51、p.54）**：以 `N = 64`、`count = 8` 为例
+    1. 第 1 轮 `i = 0` 时，8 个实例分别去读 `x[0], x[8], x[16], ..., x[56]`
+    2. 地址彼此跨开 8 个元素，编译器被迫生成更慢的 `聚集加载(Gather)` 指令 `vgatherdps`（对应 `_mm256_i32gather_ps()`）。
 ![分块分配的 SIMD 执行时间表：同拍 8 个实例访问离散地址，被迫使用昂贵的 vgatherdps 聚集指令（CS149 L3 p.54）](./images/note_1_3_ispc_blocked_schedule.png)
 
 **用 `foreach` 提高抽象层级，把分配策略交回编译器（p.55）：**
