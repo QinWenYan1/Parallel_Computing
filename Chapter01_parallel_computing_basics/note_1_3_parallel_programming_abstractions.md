@@ -70,8 +70,6 @@
         - `programIndex`：当前 `程序实例` 在组内的编号 `0..programCount-1`（每个实例各不相同）；
         - `uniform`：声明某变量全组共享同一个值（默认不写则是 `varying`，即各实例各有一份私有值）——**`uniform` 纯属给编译器的优化提示，不影响程序正确性**。
 
-  ![alt text](images/6.png)
-
 - **ISPC 的底层 `SIMD` 实现与单核边界（p.50、p.56、p.58）：**
     - **编译为单核向量目标码（p.50、p.56）**：`ISPC` 编译器把整个 `程序实例组(Gang)` 编译成包含向量指令（如 AVX2、ARM NEON）的普通 `.o` 目标文件与 C++ 链接；`programCount` 对应硬件 `SIMD` 宽度（或其小倍数），遇到 `if/else` 时编译器自动生成向量掩码，免去手写掩码的痛苦。
     - **一个 `程序实例组(Gang)` 只占 1 个核心（p.58）**：单次 ISPC 函数调用只跑到 **1 个 CPU 核心的 1 个线程**上的 SIMD 单元（4 核机器仍有 3 核空转）；想跨多核并行，必须额外使用 `ISPC 任务(Task)` 抽象。
@@ -126,10 +124,12 @@ export void sinx_blocked(uniform int N, uniform int terms, uniform float* x, uni
     3. 编译器生成单条高效的 `打包向量加载(Packed Vector Load)` 指令 `vmovaps`（对应 AVX2 内建函数 `_mm256_load_ps()`）
 
   ![交错分配的 SIMD 执行时间表：同拍 8 个实例访问连续元素，单条 vmovaps 打包向量加载完成（CS149 L3 p.53）](./images/note_1_3_ispc_interleaved_schedule.png)
+  ![alt text](images/6.png)
 - **`分块分配(Blocked Assignment)`（p.51、p.54）**：以 `N = 64`、`count = 8` 为例
     1. 第 1 轮 `i = 0` 时，8 个实例分别去读 `x[0], x[8], x[16], ..., x[56]`
     2. 地址彼此跨开 8 个元素，编译器被迫生成更慢的 `聚集加载(Gather)` 指令 `vgatherdps`（对应 `_mm256_i32gather_ps()`）。
 ![分块分配的 SIMD 执行时间表：同拍 8 个实例访问离散地址，被迫使用昂贵的 vgatherdps 聚集指令（CS149 L3 p.54）](./images/note_1_3_ispc_blocked_schedule.png)
+![alt text](images/7.png)
 
 **用 `foreach` 提高抽象层级，把分配策略交回编译器（p.55）：**
 - 写成 `foreach (i = 0 ... N) { y[i] = taylor_sin(x[i], terms); }` 后，程序员只需声明“这 `N` 次迭代交给整个 `程序实例组(Gang)` 并行完成”，不再手写 `programIndex` 切分；当前 ISPC 编译器默认采用静态交错分配，同时保留了未来改用其他底层策略的空间。
