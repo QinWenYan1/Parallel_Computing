@@ -37,14 +37,16 @@
 - [流水线把单条指令拆成多阶段错开执行，靠指令吞吐实现每周期完成一次运算](./note_1_3_parallel_programming_abstractions.md#id1)
 - [区分编程抽象与底层实现：ISPC 用 SPMD 抽象编程，编译器将其映射到单核 SIMD 硬件](./note_1_3_parallel_programming_abstractions.md#id2)
 - [交错分配与分块分配在抽象层等价，却在 SIMD 层分化出连续加载与昂贵 Gather 的性能差](./note_1_3_parallel_programming_abstractions.md#id3)
-- [共享地址空间让线程读写同一片线性内存隐式通信，背后隐藏着多级缓存等复杂硬件](./note_1_3_parallel_programming_abstractions.md#id4)
+- [共享地址空间让线程读写同一片线性内存完成通信，背后隐藏着多级缓存等复杂硬件](./note_1_3_parallel_programming_abstractions.md#id4)
 - [共享变量并发读改写会交错丢更新，必须用互斥锁或原子原语保住原子性](./note_1_3_parallel_programming_abstractions.md#id5)
-- [共享地址空间硬件靠片上互联网络连起核心与内存，核心一多必须从总线和交叉开关转向环与网格](./note_1_3_parallel_programming_abstractions.md#id6)
-- [非统一内存访问（NUMA）打破了全局等距内存假象，不同核心访问同一地址的延迟和带宽各不相同](./note_1_3_parallel_programming_abstractions.md#id7)
-- [消息传递模型隔离各线程私有地址空间，靠显式收发消息换取跨机器集群的廉价扩展](./note_1_3_parallel_programming_abstractions.md#id8)
-- [纯数据并行模型靠无副作用的序列映射约束结构，让运行时拥有任意重排与并行的自由](./note_1_3_parallel_programming_abstractions.md#id9)
-- [工程数据并行语言用隐式数组索引放宽约束，一旦跨迭代写到同一位置就会触发未定义行为](./note_1_3_parallel_programming_abstractions.md#id10)
-- [ISPC 求和规约必须先各算私有局部和再调用跨实例规约原语，底层精准对应向量累加与横向求和](./note_1_3_parallel_programming_abstractions.md#id11)
+- [共享地址空间硬件靠片上互联打通核心与内存，总线易堵车而交叉开关随核数平方膨胀](./note_1_3_parallel_programming_abstractions.md#id6)
+- [核数从 4 核扩到 72 核，真实芯片的片上互联被迫从环与交叉开关演进到二维网格](./note_1_3_parallel_programming_abstractions.md#id7)
+- [非统一内存访问（NUMA）打破了全局等距内存假象，不同核心访问同一地址的延迟和带宽各不相同](./note_1_3_parallel_programming_abstractions.md#id8)
+- [消息传递模型隔离各线程私有地址空间，靠显式收发消息换取跨机器集群的廉价扩展](./note_1_3_parallel_programming_abstractions.md#id9)
+- [纯数据并行模型靠无副作用的序列映射约束结构，让底层拥有任意重排与并行的自由](./note_1_3_parallel_programming_abstractions.md#id10)
+- [工程数据并行语言放宽下标写入限制，一旦两个并行迭代写进同一格就会触发未定义行为](./note_1_3_parallel_programming_abstractions.md#id11)
+- [ISPC 求和规约不能直写单一共享累加器，必须先各算私有局部和再调用 `reduce_add()`](./note_1_3_parallel_programming_abstractions.md#id12)
+- [`sumall2` 落到底层对应 8 宽 AVX2 向量并行累加，只在循环结束后做一次横向求和](./note_1_3_parallel_programming_abstractions.md#id13)
 
 ---
 
