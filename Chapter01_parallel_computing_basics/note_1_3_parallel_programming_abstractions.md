@@ -171,11 +171,17 @@ export void sinx_blocked(uniform int N, uniform int terms, uniform float* x, uni
 ![线性内存地址空间抽象背后的复杂硬件实现：单条 Load 可能穿越多级缓存直至 DRAM（CS149 L3 p.63）](./images/note_1_3_linear_addr_hw_complexity.png)
 
 - **共享地址空间让所有线程直接读写同一片内存，不写收发语句就能借普通赋值完成数据传递（p.64–65、p.69）：**
-    - **`共享地址空间(Shared Address Space)`**：一种主流并行编程模型，让所有线程既保留各自的私有局部变量，又能直接读写同一片全局共享内存里的变量，从而沿用单核编程直觉完成跨线程协作。
-    - **不写收发语句的通信方式（p.64–65）**：只要 Thread 1 执行赋值 `x = 1`，Thread 2 执行循环等待 `while (x == 0) {} ; print x;`，数据就会顺着普通的内存读写指令自动从 Thread 1 传给 Thread 2——代码里没有专门的发送或接收函数（课程把这种藏在普通 Load/Store 读写里的数据传递称为**隐式通信**）。
-    - **常见工程工具（p.69）**：`Pthreads`（POSIX 线程库，一套供 C/C++ 手动创建与管理共享内存线程的底层接口）、`OpenMP`（一套靠 `#pragma` 编译指示把现有 C/C++ 循环快速并行化的编程接口）以及 `C++ std::thread`（C++ 标准库自带的跨平台线程类）都基于这一模型。
-
-    ![共享地址空间模型抽象：Thread 1 写入共享变量 x、Thread 2 读取 x 实现隐式通信（CS149 L3 p.64）](./images/note_1_3_shared_addr_abstraction.png)
+    - **`共享地址空间(Shared Address Space)`**：
+        - 一种主流并行编程模型，让所有线程既保留各自的私有局部变量
+        - 又能直接读写同一片全局共享内存里的变量，从而沿用单核编程直觉完成跨线程协作
+    - **不写收发语句的通信方式（p.64–65）**：
+        - 只要 Thread 1 执行赋值 `x = 1`，Thread 2 执行循环等待 `while (x == 0) {} ; print x;`，数据就会顺着普通的内存读写指令自动从 Thread 1 传给 Thread 2
+        - 代码里没有专门的发送或接收函数（课程把这种藏在普通 Load/Store 读写里的数据传递称为**隐式通信**）。
+            ![共享地址空间模型抽象：Thread 1 写入共享变量 x、Thread 2 读取 x 实现隐式通信（CS149 L3 p.64）](./images/note_1_3_shared_addr_abstraction.png)
+    - **常见工程工具（p.69）**：
+        - `Pthreads`（POSIX 线程库，一套供 C/C++ 手动创建与管理共享内存线程的底层接口）
+        - `OpenMP`（一套靠 `#pragma` 编译指示把现有 C/C++ 循环快速并行化的编程接口）
+        - 以及 `C++ std::thread`（C++ 标准库自带的跨平台线程类）都基于这一模型。
 
 **注意点**
 > ⚠️ **运行期隐患**：数据传递藏在普通变量读写里，从代码字面看不出哪一行会触发跨核流量或慢速 `DRAM` 访问，很容易在不知不觉中引发缓存失效与带宽争抢。
